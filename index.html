@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUELOS — Architectural Precision in Law</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:           #0c0c0c;
+      --bg-alt:       #111111;
+      --bg-card:      #161616;
+      --bg-raised:    #1e1e1e;
+      --surface:      #242424;
+      --border:       rgba(255,255,255,0.08);
+      --border-mid:   rgba(255,255,255,0.14);
+      --text-primary: #e8e8e8;
+      --text-dim:     #666666;
+      --text-mid:     #999999;
+      --accent:       #c0c0c0;
+      --accent-dim:   rgba(192,192,192,0.10);
+      --white:        #ffffff;
+      --gold:         #c0c0c0;
+      --gold-light:   #e0e0e0;
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-serif:   'Barlow Condensed', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ───────────────────────────────────── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, opacity 0.2s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,200,200,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    }
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor { width: 6px; height: 6px; }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 52px; height: 52px; opacity: 0.6; }
+
+    /* ── Noise overlay ───────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0.35;
+    }
+
+    /* ── Typography helpers ──────────────────────────────── */
+    .label {
+      font-family: var(--font-body);
+      font-size: 0.6rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .label-gold { color: var(--gold); }
+
+    /* ── Scrollbar ───────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface); }
+
+    /* ══════════════════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 clamp(1.5rem, 5vw, 5rem);
+      height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(12,12,12,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.4s, background 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(12,12,12,0.97);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 0.12em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-mid); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #0c0c0c;
+      background: var(--white);
+      border: none;
+      padding: 0.65rem 1.6rem;
+      cursor: none;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--text-primary); transform: translateY(-1px); }
+
+    /* Hamburger */
+    .nav-burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none; border: none;
+      cursor: none; padding: 4px;
+    }
+    .nav-burger span {
+      display: block; width: 24px; height: 1px;
+      background: var(--text-primary);
+      transition: transform 0.35s, opacity 0.25s;
+    }
+    .nav-burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-burger.open span:nth-child(2) { opacity: 0; }
+    .nav-burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed; inset: 0; z-index: 990;
+      background: rgba(12,12,12,0.98);
+      backdrop-filter: blur(20px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--text-mid); }
+    .mobile-menu .m-cta {
+      margin-top: 1rem;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #0c0c0c;
+      background: var(--white);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+    }
+    .hero-bg img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) brightness(0.28) contrast(1.3);
+      transform: scale(1.06);
+      animation: heroZoom 18s ease-in-out infinite alternate;
+    }
+    @keyframes heroZoom {
+      from { transform: scale(1.06); }
+      to   { transform: scale(1.0); }
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to top, var(--bg) 0%, transparent 55%),
+        linear-gradient(to right, rgba(12,12,12,0.7) 0%, transparent 70%);
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: clamp(2rem, 8vw, 7rem) clamp(1.5rem, 5vw, 5rem);
+      padding-top: 140px;
+      min-height: 100svh;
+    }
+
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.8rem;
+      overflow: hidden;
+    }
+    .hero-eyebrow .line {
+      width: 40px; height: 1px;
+      background: var(--gold);
+      transform: scaleX(0); transform-origin: left;
+      animation: lineExpand 0.8s 0.4s ease forwards;
+    }
+    @keyframes lineExpand { to { transform: scaleX(1); } }
+    .hero-eyebrow .label { animation: fadeUp 0.8s 0.6s both; }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.8rem, 10.5vw, 9.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      max-width: 14ch;
+      animation: fadeUp 1s 0.2s both;
+    }
+    .hero-title em {
+      font-family: var(--font-display);
+      font-style: normal;
+      color: var(--text-mid);
+      font-size: 0.88em;
+      display: block;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-bottom {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: flex-end;
+      animation: fadeUp 1s 0.5s both;
+    }
+    .hero-desc {
+      font-size: clamp(0.85rem, 1.5vw, 1rem);
+      color: var(--text-mid);
+      max-width: 40ch;
+      line-height: 1.75;
+    }
+    .hero-actions {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: 1rem;
+    }
+
+    .btn-primary {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--gold);
+      border: none;
+      padding: 1rem 2.2rem;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.25s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--text-primary); transform: translateY(-2px); }
+
+    .btn-ghost {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      background: none;
+      border: 1px solid var(--border-mid);
+      padding: 1rem 2.2rem;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: color 0.25s, border-color 0.25s;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.4); }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem; right: clamp(1.5rem, 5vw, 5rem);
+      z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.6rem;
+      animation: fadeUp 1s 1s both;
+    }
+    .scroll-indicator .label { writing-mode: vertical-rl; }
+    .scroll-indicator .track {
+      width: 1px; height: 60px;
+      background: var(--border-mid);
+      position: relative; overflow: hidden;
+    }
+    .scroll-indicator .track::after {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 40%;
+      background: var(--gold);
+      animation: scrollTrack 2s 1.2s ease-in-out infinite;
+    }
+    @keyframes scrollTrack {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(300%); }
+    }
+
+    /* Stats bar */
+    .hero-stats {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      background: rgba(12,12,12,0.7);
+      backdrop-filter: blur(12px);
+    }
+    .stat-item {
+      padding: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+      border-right: 1px solid var(--border);
+      animation: fadeUp 1s 0.8s both;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 1;
+      display: block;
+    }
+    .stat-label { margin-top: 0.2rem; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MARQUEE
+    ══════════════════════════════════════════════════════ */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-alt);
+      padding: 0.9rem 0;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 30s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      display: inline-flex; align-items: center; gap: 1.8rem;
+      padding: 0 2.2rem;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+    }
+    .marquee-item .dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SECTION SHARED
+    ══════════════════════════════════════════════════════ */
+    section { padding: clamp(5rem, 10vw, 10rem) clamp(1.5rem, 5vw, 5rem); }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      margin-bottom: clamp(3rem, 6vw, 5rem);
+      flex-wrap: wrap;
+    }
+    .section-num {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 0.95;
+    }
+    .section-title em {
+      font-family: var(--font-display);
+      font-style: normal;
+      color: var(--text-mid);
+    }
+    .section-sub {
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--text-mid);
+      max-width: 32ch;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ABOUT / PHILOSOPHY
+    ══════════════════════════════════════════════════════ */
+    #about {
+      background: var(--bg-alt);
+      position: relative;
+      overflow: hidden;
+    }
+    #about::before {
+      content: 'AQUELOS';
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: clamp(8rem, 22vw, 22rem);
+      letter-spacing: 0.04em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .about-grid {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-img {
+      width: 100%; aspect-ratio: 3/4;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.1);
+    }
+    .about-badge {
+      position: absolute;
+      bottom: -1.5rem; right: -1.5rem;
+      width: 120px; height: 120px;
+      background: #ffffff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .about-badge strong {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      color: #0c0c0c;
+      line-height: 1;
+    }
+    .about-badge span {
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(12,12,12,0.55);
+    }
+
+    .about-text {}
+    .about-eyebrow { margin-bottom: 1.5rem; }
+    .about-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: 0.03em;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 2rem;
+    }
+    .about-headline em {
+      font-family: var(--font-display);
+      font-style: normal;
+      color: var(--text-mid);
+    }
+    .about-body {
+      color: var(--text-mid);
+      line-height: 1.85;
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+    .about-pillars {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .pillar {
+      display: flex; align-items: flex-start; gap: 1.2rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pillar:first-child { border-top: 1px solid var(--border); }
+    .pillar-num {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      min-width: 28px;
+      padding-top: 2px;
+    }
+    .pillar-content {}
+    .pillar-title {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+    .pillar-desc {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PRACTICE AREAS
+    ══════════════════════════════════════════════════════ */
+    #practice {
+      background: var(--bg);
+    }
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+    }
+    .practice-card {
+      padding: clamp(2rem, 4vw, 3.5rem);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+    .practice-card:hover { background: var(--bg-card); }
+    .practice-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width 0.5s ease;
+    }
+    .practice-card:hover::before { width: 100%; }
+
+    .pc-num { display: none; }
+    .pc-icon {
+      width: 36px; height: 36px;
+      margin-bottom: 1.5rem;
+      color: var(--gold);
+    }
+    .pc-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+    .pc-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+    }
+    .pc-link {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .practice-card:hover .pc-link { opacity: 1; transform: translateY(0); }
+    .pc-link svg { transition: transform 0.3s; }
+    .pc-link:hover svg { transform: translateX(4px); }
+
+    /* ══════════════════════════════════════════════════════
+       RESULTS / NUMBERS
+    ══════════════════════════════════════════════════════ */
+    #results {
+      background: #ffffff;
+      padding: clamp(3rem, 6vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .result-item {
+      padding: clamp(1.5rem, 3vw, 3rem);
+      border-right: 1px solid rgba(12,12,12,0.12);
+      text-align: center;
+    }
+    .result-item:last-child { border-right: none; }
+    .result-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      color: #0c0c0c;
+      line-height: 1;
+      display: block;
+    }
+    .result-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(12,12,12,0.45);
+      display: block;
+      margin-top: 0.4rem;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TEAM
+    ══════════════════════════════════════════════════════ */
+    #team {
+      background: var(--bg-alt);
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+    }
+    .team-card {
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      cursor: none;
+    }
+    .team-card:last-child { border-right: none; }
+    .team-img-wrap {
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      position: relative;
+    }
+    .team-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.1);
+      transition: transform 0.8s ease, filter 0.5s;
+    }
+    .team-card:hover .team-img-wrap img {
+      transform: scale(1.05);
+      filter: grayscale(80%) contrast(1.1);
+    }
+    .team-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(12,12,12,0.9) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex; align-items: flex-end;
+      padding: 2rem;
+    }
+    .team-card:hover .team-overlay { opacity: 1; }
+    .team-hover-desc {
+      font-size: 0.8rem;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+    .team-info {
+      padding: 1.8rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .team-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+    }
+    .team-role {
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.3rem;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PROCESS
+    ══════════════════════════════════════════════════════ */
+    #process {
+      background: var(--bg);
+    }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: clamp(3rem, 6vw, 5rem);
+      border: 1px solid var(--border);
+    }
+    .step {
+      padding: clamp(2rem, 4vw, 3rem);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .step:last-child { border-right: none; }
+    .step-connector {
+      position: absolute;
+      top: 3rem; right: -1px;
+      width: 2px; height: 2px;
+      background: var(--gold);
+      z-index: 1;
+    }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 4rem;
+      letter-spacing: 0.02em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.22);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+    .step-bar {
+      margin-top: 2rem;
+      height: 2px;
+      background: var(--border);
+      position: relative;
+    }
+    .step-bar::after {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      height: 100%; width: 0;
+      background: var(--gold);
+      transition: width 1s ease;
+    }
+    .step.visible .step-bar::after { width: 100%; }
+
+    /* ══════════════════════════════════════════════════════
+       FAQ
+    ══════════════════════════════════════════════════════ */
+    #faq {
+      background: var(--bg-alt);
+    }
+    .faq-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: clamp(3rem, 6vw, 8rem);
+      align-items: start;
+    }
+    .faq-left {}
+    .faq-sticky {
+      position: sticky; top: 100px;
+    }
+    .faq-big {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 10vw, 8rem);
+      letter-spacing: 0.02em;
+      color: var(--white);
+      line-height: 0.9;
+      margin-bottom: 2rem;
+    }
+    .faq-big em {
+      font-family: var(--font-display);
+      font-style: normal;
+      color: var(--text-mid);
+      font-size: 0.85em;
+      display: block;
+    }
+    .faq-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-mid);
+      line-height: 1.75;
+      margin-bottom: 2.5rem;
+    }
+    .faq-list { display: flex; flex-direction: column; gap: 0; }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .faq-item:first-child { border-top: 1px solid var(--border); }
+    .faq-q {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.5rem 0;
+      cursor: none;
+      background: none; border: none; width: 100%;
+      text-align: left;
+    }
+    .faq-q-text {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      line-height: 1.4;
+    }
+    .faq-icon {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+      color: var(--gold);
+      transition: transform 0.3s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s;
+    }
+    .faq-item.open .faq-a { max-height: 300px; }
+    .faq-a-inner {
+      padding-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-mid);
+      line-height: 1.8;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TESTIMONIALS
+    ══════════════════════════════════════════════════════ */
+    #testimonials {
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .testimonials-slider {
+      display: flex;
+      gap: 0;
+      margin-top: clamp(3rem, 5vw, 4rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .testimonials-slider::-webkit-scrollbar { display: none; }
+    .testimonial-card {
+      flex-shrink: 0;
+      width: min(480px, 85vw);
+      scroll-snap-align: start;
+      padding: clamp(2rem, 4vw, 3rem);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-right: -1px;
+    }
+    .t-quote {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      color: var(--gold);
+      line-height: 0.6;
+      margin-bottom: 1.2rem;
+    }
+    .t-text {
+      font-family: var(--font-body);
+      font-style: normal;
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      color: var(--text-primary);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+    }
+    .t-author {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .t-avatar {
+      width: 44px; height: 44px;
+      background: var(--surface);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .t-name {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+    }
+    .t-company {
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.15rem;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       CONTACT / INITIATE
+    ══════════════════════════════════════════════════════ */
+    #contact {
+      background: var(--bg-alt);
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: min(400px, 60vw); height: min(400px, 60vw);
+      background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: clamp(3rem, 6vw, 8rem);
+      align-items: start;
+      position: relative; z-index: 1;
+    }
+    .contact-left {}
+    .contact-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 0.92;
+      margin-bottom: 1.5rem;
+    }
+    .contact-headline em {
+      font-family: var(--font-display);
+      font-style: normal;
+      color: var(--text-mid);
+      font-size: 0.85em;
+    }
+    .contact-sub {
+      font-size: 0.85rem;
+      color: var(--text-mid);
+      line-height: 1.75;
+      margin-bottom: 3rem;
+      max-width: 36ch;
+    }
+    .contact-info { display: flex; flex-direction: column; gap: 1.8rem; }
+    .ci-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+    .ci-value {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+    }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 2.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .form-field { position: relative; }
+    .form-field label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.6rem;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-mid);
+      padding: 0.8rem 0;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.3s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .form-field select { cursor: none; }
+    .form-field input::placeholder,
+    .form-field textarea::placeholder { color: var(--text-dim); font-size: 0.85rem; }
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus { border-bottom-color: var(--white); }
+    .form-field textarea { resize: none; }
+    .form-submit {
+      width: 100%;
+      padding: 1.2rem;
+      background: var(--white);
+      color: #0c0c0c;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: none;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .form-submit:hover { background: var(--text-primary); transform: translateY(-2px); }
+
+    /* ══════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════ */
+    footer {
+      background: #080808;
+      padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 5rem) 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+      padding-bottom: 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-brand {}
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: 0.12em;
+      color: var(--white);
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .footer-tagline {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      max-width: 28ch;
+    }
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-mid);
+      margin-bottom: 1.2rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      color: rgba(150,150,150,0.5);
+      letter-spacing: 0.05em;
+    }
+    .footer-legal {
+      display: flex; gap: 2rem;
+    }
+    .footer-legal a {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(122,118,114,0.5);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .footer-legal a:hover { color: var(--text-dim); }
+
+    /* ══════════════════════════════════════════════════════
+       REVEAL ANIMATIONS
+    ══════════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ══════════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .practice-grid { grid-template-columns: repeat(2, 1fr); }
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .result-item { border-bottom: 1px solid rgba(12,12,12,0.15); }
+      .process-steps { grid-template-columns: repeat(2, 1fr); }
+      .step { border-bottom: 1px solid var(--border); }
+      .step:nth-child(even) { border-right: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-burger { display: flex; }
+
+      .hero-bottom { grid-template-columns: 1fr; }
+      .hero-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .hero-stats { grid-template-columns: repeat(3, 1fr); }
+      .stat-item { padding: 1rem; }
+
+      .about-grid { grid-template-columns: 1fr; }
+      .about-visual { max-width: 320px; }
+      .about-badge { width: 90px; height: 90px; bottom: -1rem; right: -0.5rem; }
+      .about-badge strong { font-size: 1.8rem; }
+
+      .practice-grid { grid-template-columns: 1fr; }
+
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .team-grid { grid-template-columns: 1fr; }
+      .team-card { border-right: none; border-bottom: 1px solid var(--border); }
+
+      .process-steps { grid-template-columns: 1fr; }
+      .step { border-right: none; }
+
+      .faq-layout { grid-template-columns: 1fr; }
+      .faq-sticky { position: static; }
+      .faq-big { font-size: clamp(3rem, 12vw, 5rem); }
+
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+
+      .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+
+      .scroll-indicator { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-stats { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-title { font-size: clamp(3rem, 14vw, 5rem); }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Touch devices: hide custom cursor */
+    @media (hover: none) {
+      #cursor, #cursor-ring { display: none; }
+      body { cursor: auto; }
+      .nav-cta, button, a, select { cursor: pointer; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#practice">Practice</a>
+  <a href="#team">Team</a>
+  <a href="#process">Process</a>
+  <a href="#faq">FAQs</a>
+  <a href="#contact" class="m-cta">Consultation</a>
+</div>
+
+<!-- Navigation -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">AQ<span>.</span>UELOS</a>
+  <ul class="nav-links">
+    <li><a href="#practice">Practice Areas</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#faq">FAQs</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+    Consultation
+  </button>
+  <button class="nav-burger" id="navBurger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg">
+    <img
+      src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1800&q=80&auto=format&fit=crop"
+      alt="Brutalist skyscraper"
+      loading="eager"
+    />
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="line"></span>
+      <span class="label label-gold">Established MCMXCIV — London</span>
+    </div>
+    <h1 class="hero-title">
+      ARCHI&shy;TECTURAL<br/>
+      PRECISION<br/>
+      <em>in Law.</em>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">
+        Aquelos operates at the intersection of complex litigation and venture strategy.
+        We engineer favorable outcomes through structural rigor—not chance.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Begin Consultation</a>
+        <a href="#practice" class="btn-ghost">Our Expertise</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">30+</span>
+      <span class="label">Years in Practice</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">£2.4B</span>
+      <span class="label">Cases Resolved</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">97%</span>
+      <span class="label">Client Win Rate</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="track"></div>
+    <span class="label">Scroll</span>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- About / Philosophy -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <img
+        class="about-img"
+        src="https://images.unsplash.com/photo-1554469384-e58fac16e23a?w=900&q=80&auto=format&fit=crop"
+        alt="Architectural interior"
+        loading="lazy"
+      />
+      <div class="about-badge">
+        <strong>30</strong>
+        <span>Years of Excellence</span>
+      </div>
+    </div>
+    <div class="about-text">
+      <p class="label about-eyebrow reveal">Our Philosophy</p>
+      <h2 class="about-headline reveal reveal-delay-1">
+        Law built on<br/><em>structural integrity.</em>
+      </h2>
+      <p class="about-body reveal reveal-delay-2">
+        We reject the 'template' approach to legal practice. Every case is a bespoke structure—
+        mapped, engineered, and executed with the same permanence as a brutalist masterpiece.
+        Our decisions are informed by decades of jurisdictional mastery and forward intelligence.
+      </p>
+      <div class="about-pillars reveal reveal-delay-3">
+        <div class="pillar">
+          <span class="pillar-num">01</span>
+          <div class="pillar-content">
+            <div class="pillar-title">Structural Rigor</div>
+            <div class="pillar-desc">Every argument is load-bearing. We never present a case that cannot sustain scrutiny.</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">02</span>
+          <div class="pillar-content">
+            <div class="pillar-title">Tactical Precision</div>
+            <div class="pillar-desc">Outcomes are engineered, not hoped for. We map each jurisdictional variable in advance.</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">03</span>
+          <div class="pillar-content">
+            <div class="pillar-title">Absolute Discretion</div>
+            <div class="pillar-desc">Your exposure is our burden. All matters are handled with sovereign-level confidentiality.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Practice Areas -->
+<section id="practice">
+  <div class="section-header">
+    <div>
+      <p class="label reveal">[ 01 ] — Practice Areas</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        Areas of<br/><em>Mastery</em>
+      </h2>
+    </div>
+    <p class="section-sub reveal reveal-delay-2">
+      Six decades of combined expertise across the disciplines that move markets, protect empires, and define precedent.
+    </p>
+  </div>
+
+  <div class="practice-grid">
+    <div class="practice-card reveal">
+      <div class="pc-num">01</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <h3 class="pc-title">Complex Litigation</h3>
+      <p class="pc-desc">High-stakes commercial disputes, cross-border arbitration, and regulatory enforcement actions. We are a formidable presence in any jurisdiction.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="practice-card reveal reveal-delay-1">
+      <div class="pc-num">02</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <h3 class="pc-title">Venture Strategy</h3>
+      <p class="pc-desc">Navigating the legal complexities of high-growth technology sectors, venture capital fund formation, and strategic M&A.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="practice-card reveal reveal-delay-2">
+      <div class="pc-num">03</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <rect x="2" y="3" width="20" height="14" rx="0"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      <h3 class="pc-title">Intellectual Property</h3>
+      <p class="pc-desc">Architectural, technological, and creative IP protection at scale. We defend what you've built from those who seek to claim it.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="practice-card reveal">
+      <div class="pc-num">04</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <h3 class="pc-title">Real Estate & Construction</h3>
+      <p class="pc-desc">Global infrastructure transactions, planning disputes, and construction contract arbitration handled with architectural precision.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="practice-card reveal reveal-delay-1">
+      <div class="pc-num">05</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <h3 class="pc-title">Corporate Governance</h3>
+      <p class="pc-desc">Boardroom disputes, shareholder agreements, fiduciary obligations, and the complex architecture of modern corporate structures.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="practice-card reveal reveal-delay-2">
+      <div class="pc-num">06</div>
+      <svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 22C6.48 22 2 17.52 2 12S6.48 2 12 2s10 4.48 10 10-4.48 10-10 10z"/><path d="M9 12l2 2 4-4"/>
+      </svg>
+      <h3 class="pc-title">Regulatory & Compliance</h3>
+      <p class="pc-desc">Financial services regulation, anti-money laundering, sanctions compliance, and proactive regulatory risk architecture.</p>
+      <a href="#contact" class="pc-link">
+        Engage
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Results Bar -->
+<div id="results">
+  <div class="results-grid">
+    <div class="result-item reveal">
+      <span class="result-num" data-count="340">0</span>
+      <span class="result-label">Global Cases Won</span>
+    </div>
+    <div class="result-item reveal reveal-delay-1">
+      <span class="result-num" data-count="97">0</span>
+      <span class="result-label">Client Retention Rate %</span>
+    </div>
+    <div class="result-item reveal reveal-delay-2">
+      <span class="result-num" data-count="18">0</span>
+      <span class="result-label">Jurisdictions Active</span>
+    </div>
+    <div class="result-item reveal reveal-delay-3">
+      <span class="result-num" data-count="2">0</span>
+      <span class="result-label">Decades of Precedent</span>
+    </div>
+  </div>
+</div>
+
+<!-- Team -->
+<section id="team">
+  <div class="section-header">
+    <div>
+      <p class="label reveal">[ 02 ] — Leadership</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        The Partners
+      </h2>
+    </div>
+    <p class="section-sub reveal reveal-delay-2">
+      Each partner is a jurisdictional authority. Collectively, they form a singular strategic intelligence.
+    </p>
+  </div>
+
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="team-img-wrap">
+        <img
+          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&auto=format&fit=crop&crop=face"
+          alt="Elias Thorne"
+          loading="lazy"
+        />
+        <div class="team-overlay">
+          <p class="team-hover-desc">Formerly lead counsel for global infrastructure conglomerates. Called to the Bar in 1994, Elias has argued before courts in 14 jurisdictions.</p>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Elias Thorne</div>
+        <div class="team-role">Senior Managing Partner</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-img-wrap">
+        <img
+          src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=80&auto=format&fit=crop&crop=face"
+          alt="Sarah Valerius"
+          loading="lazy"
+        />
+        <div class="team-overlay">
+          <p class="team-hover-desc">Navigating the legal complexities of high-growth technology sectors and venture capital fund formation. Former General Counsel at a FTSE 50 technology firm.</p>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Sarah Valerius</div>
+        <div class="team-role">Venture Strategy Lead</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-img-wrap">
+        <img
+          src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=80&auto=format&fit=crop&crop=face"
+          alt="Marcus Aquila"
+          loading="lazy"
+        />
+        <div class="team-overlay">
+          <p class="team-hover-desc">A formidable presence in high-stakes commercial disputes. Marcus has secured over £900M in client recoveries across 180+ cases.</p>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Marcus Aquila</div>
+        <div class="team-role">Head of Litigation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section id="process">
+  <div class="section-header">
+    <div>
+      <p class="label reveal">[ 03 ] — Methodology</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        How We<br/><em>Operate</em>
+      </h2>
+    </div>
+    <p class="section-sub reveal reveal-delay-2">
+      Our four-stage process ensures every case is structurally sound before a single word is filed.
+    </p>
+  </div>
+
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Structural Assessment</div>
+      <p class="step-desc">We deconstruct your position. Identifying load-bearing arguments, jurisdictional variables, and latent exposures before framing any strategy.</p>
+      <div class="step-bar"></div>
+    </div>
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-title">Tactical Architecture</div>
+      <p class="step-desc">A bespoke legal blueprint—mapping every move, counter-move, and contingency before the first filing. Nothing is improvised.</p>
+      <div class="step-bar"></div>
+    </div>
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-title">Precision Execution</div>
+      <p class="step-desc">Each action is timed and calibrated. Our partners execute with the confidence of a structure that has been stress-tested from every angle.</p>
+      <div class="step-bar"></div>
+    </div>
+    <div class="step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-title">Outcome Engineering</div>
+      <p class="step-desc">We define 'success' before we begin. Then we build the architecture required to achieve it. Results are engineered, not hoped for.</p>
+      <div class="step-bar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="section-header">
+    <div>
+      <p class="label reveal">[ 04 ] — Client Voice</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        What They<br/><em>Say</em>
+      </h2>
+    </div>
+  </div>
+  <div class="testimonials-slider">
+    <div class="testimonial-card">
+      <div class="t-quote">"</div>
+      <p class="t-text">Aquelos didn't just win our case—they made it structurally impossible for us to lose. The preparation was something I'd never seen in 20 years of corporate law.</p>
+      <div class="t-author">
+        <div class="t-avatar">JH</div>
+        <div>
+          <div class="t-name">Jonathan Hargreaves</div>
+          <div class="t-company">CEO, Meridian Infrastructure PLC</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="t-quote">"</div>
+      <p class="t-text">The Venture Strategy team understood our term sheet implications better than our own CFO. They don't just advise—they think like operators who happen to know the law perfectly.</p>
+      <div class="t-author">
+        <div class="t-avatar">AL</div>
+        <div>
+          <div class="t-name">Amara Leigh</div>
+          <div class="t-company">Founder, Prism Ventures</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="t-quote">"</div>
+      <p class="t-text">Marcus Aquila in a courtroom is unlike anything I've witnessed. Methodical, devastating, and completely unshakeable. We recovered £180M from a dispute we had almost written off.</p>
+      <div class="t-author">
+        <div class="t-avatar">RV</div>
+        <div>
+          <div class="t-name">Richard Voss</div>
+          <div class="t-company">General Counsel, Veritas Group</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="t-quote">"</div>
+      <p class="t-text">Their discretion is absolute. In 8 years of working with Aquelos across 3 regulatory investigations, nothing has ever reached the press. That itself is extraordinary.</p>
+      <div class="t-author">
+        <div class="t-avatar">SN</div>
+        <div>
+          <div class="t-name">Sophie Nordmann</div>
+          <div class="t-company">CFO, Nordmann Capital</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-layout">
+    <div class="faq-left">
+      <div class="faq-sticky">
+        <p class="label reveal">[ 05 ] — FAQs</p>
+        <h2 class="faq-big reveal reveal-delay-1">
+          Frequent<br/><em>Questions</em>
+        </h2>
+        <p class="faq-subtitle reveal reveal-delay-2">
+          We are precise about which clients we take. These answers will help you determine if Aquelos is the right structure for your needs.
+        </p>
+        <a href="#contact" class="btn-primary reveal reveal-delay-3">Book a Call</a>
+      </div>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">How does Aquelos approach complex litigation?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            We utilize a structural engineering mindset to deconstruct cases. By mapping jurisdictional nuances and tactical outcomes before filing, we ensure every move is architecturally sound. We never present a case that cannot sustain adversarial scrutiny.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">What industries do you specialize in?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Our primary focus lies at the intersection of high-growth technology, global infrastructure, financial services, and complex venture capital ecosystems. We do not take every client—we take the right ones.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">How do I schedule an initial consultation?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Use the inquiry form below. We select our clients with extreme precision to ensure our resources are dedicated to high-impact outcomes. All inquiries are reviewed personally by a partner within 48 hours.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">What is 'Architectural Precision' in law?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            It is the methodology of building a legal strategy with the same rigor, permanence, and structural integrity as a brutalist masterpiece. Every argument is load-bearing. Nothing is decorative.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">Do you work with international clients?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Yes. We are currently active in 18 jurisdictions across Europe, the Middle East, and the Americas. Our cross-border arbitration practice is one of the most respected in the field.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          <span class="faq-q-text">What is your minimum engagement?</span>
+          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            We do not publish fee schedules. Our engagements are sized to the complexity of the matter, not a rate card. Initial consultations are complimentary and held in complete confidence.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-left">
+      <p class="label reveal">[ 06 ] — Initiate</p>
+      <h2 class="contact-headline reveal reveal-delay-1">
+        Begin the<br/><em>Engagement.</em>
+      </h2>
+      <p class="contact-sub reveal reveal-delay-2">
+        We select our clients with the same precision we apply to our legal work. If you believe your matter warrants the Aquelos standard, we invite you to begin.
+      </p>
+      <div class="contact-info reveal reveal-delay-3">
+        <div>
+          <div class="ci-label">London Office</div>
+          <div class="ci-value">12 Bruton Place, Mayfair</div>
+        </div>
+        <div>
+          <div class="ci-label">Digital</div>
+          <div class="ci-value">nexus@aquelos.com</div>
+        </div>
+        <div>
+          <div class="ci-label">Response Time</div>
+          <div class="ci-value">Within 48 Hours</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <form class="contact-form" onsubmit="handleFormSubmit(event)">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required />
+          </div>
+          <div class="form-field">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="your@email.com" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="company">Company / Organisation</label>
+            <input type="text" id="company" name="company" placeholder="Your company" />
+          </div>
+          <div class="form-field">
+            <label for="area">Practice Area</label>
+            <select id="area" name="area">
+              <option value="">Select an area</option>
+              <option>Complex Litigation</option>
+              <option>Venture Strategy</option>
+              <option>Intellectual Property</option>
+              <option>Real Estate & Construction</option>
+              <option>Corporate Governance</option>
+              <option>Regulatory & Compliance</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="message">Matter Overview</label>
+          <textarea id="message" name="message" rows="5" placeholder="Briefly describe your legal matter..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">
+          Submit Inquiry
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-logo">AQUELOS</span>
+      <p class="footer-tagline">
+        Architectural Precision in Law. Operating at the intersection of complex litigation and venture strategy since 1994.
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul class="footer-links">
+        <li><a href="#practice">Practice Areas</a></li>
+        <li><a href="#team">Leadership</a></li>
+        <li><a href="#process">Methodology</a></li>
+        <li><a href="#faq">FAQs</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul class="footer-links">
+        <li><a href="#">12 Bruton Place, Mayfair</a></li>
+        <li><a href="#">London, W1J 6LX</a></li>
+        <li><a href="#">nexus@aquelos.com</a></li>
+        <li><a href="#">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 Aquelos. All rights reserved. Aquelos is a trading name of Aquelos LLP, registered in England & Wales.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclaimer</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── Custom Cursor ───────────────────────────────────── */
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursor-ring');
+  let rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    rx += (e.clientX - rx) * 0.12;
+    ry += (e.clientY - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+  });
+  function animateCursor() {
+    requestAnimationFrame(animateCursor);
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+  }
+  animateCursor();
+
+  /* ── Nav scroll ─────────────────────────────────────── */
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  /* ── Mobile Menu ─────────────────────────────────────── */
+  const burger = document.getElementById('navBurger');
+  const mMenu  = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mMenu.classList.toggle('open');
+  });
+  mMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mMenu.classList.remove('open');
+    });
+  });
+
+  /* ── Marquee content ─────────────────────────────────── */
+  const items = [
+    'Complex Litigation', 'Venture Strategy', 'Intellectual Property',
+    'Cross-Border Arbitration', 'Corporate Governance', 'Regulatory Compliance',
+    'Real Estate Law', 'Jurisdictional Mastery', 'Established 1994',
+    'London · New York · Dubai',
+  ];
+  const track = document.getElementById('marqueeTrack');
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    items.forEach(t => {
+      html += `<span class="marquee-item"><span class="dot"></span>${t}</span>`;
+    });
+  }
+  track.innerHTML = html;
+
+  /* ── Reveal on scroll ────────────────────────────────── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        /* Animate step bars */
+        if (e.target.classList.contains('step')) {
+          e.target.classList.add('visible');
+        }
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  /* ── Counting numbers ────────────────────────────────── */
+  function animateCount(el) {
+    const target = parseInt(el.getAttribute('data-count'));
+    const suffix = el.textContent.replace(/\d/g, '');
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      if (target < 10) {
+        el.textContent = Math.floor(current) + (target === 2 ? '+' : '');
+      } else {
+        el.textContent = Math.floor(current) + (target === 97 ? '%' : (target === 340 ? '+' : ''));
+      }
+      if (current >= target) clearInterval(timer);
+    }, 25);
+  }
+  const countEls = document.querySelectorAll('[data-count]');
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCount(e.target);
+        countIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  countEls.forEach(el => countIO.observe(el));
+
+  /* ── FAQ accordion ───────────────────────────────────── */
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  /* ── Form submit ─────────────────────────────────────── */
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'Inquiry Received — We Will Be In Touch.';
+    btn.style.background = '#1e1e1e';
+    btn.style.color = 'var(--text-mid)';
+    btn.disabled = true;
+  }
+
+  /* ── Smooth cursor on mobile detection ──────────────── */
+  if (window.matchMedia('(hover: none)').matches) {
+    if (cursor) cursor.style.display = 'none';
+    if (ring) ring.style.display = 'none';
+  }
+</script>
+</body>
+</html>
